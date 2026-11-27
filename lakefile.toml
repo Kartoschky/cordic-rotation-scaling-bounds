@@ -1,6 +1,7 @@
 name = "cordic_research"
 version = "1.0.0"
 defaultTargets = ["CordicFinal"]
+allowNonModules = true
 
 [[require]]
 name = "mathlib"
