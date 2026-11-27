@@ -1,0 +1,9 @@
+Exact gains and sign-pattern counts; angular radii are FLOAT diagnostics.
+ m | gains | patterns | min gains | union radius | best fixed | covers | certified
+ 0 |     1 |        1 |       256 | 1.000000000 | 1.000000000 | False | NO
+ 1 |     9 |       17 |       128 | 0.214601837 | 0.536352391 | False | NO
+ 2 |    45 |      153 |        64 | 0.051540804 | 0.291373728 | False | NO
+ 3 |   165 |      969 |        32 | 0.008771030 | 0.167018733 | False | NO
+ 4 |   495 |     4845 |        16 | 0.002947005 | 0.104599923 | True | YES
+ 5 |  1287 |    20349 |         8 | 0.001471541 | 0.062418810 | True | YES
+PASS: no exact gain collisions; all combinatorial assertions passed.

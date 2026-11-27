@@ -1,0 +1,64 @@
+\begin{thebibliography}{1}
+
+\bibitem{volder}
+Jack~E. Volder.
+\newblock The {CORDIC} trigonometric computing technique.
+\newblock {\em IRE Transactions on Electronic Computers}, EC-8(3):330--334,
+  1959.
+\newblock
+  \href{https://doi.org/10.1109/TEC.1959.5222693}{doi:10.1109/TEC.1959.5222693}.
+
+\bibitem{hu}
+Yu~Hen Hu and S.~Naganathan.
+\newblock An angle recoding method for {CORDIC} algorithm implementation.
+\newblock {\em IEEE Transactions on Computers}, 42(1):99--102, 1993.
+\newblock \href{https://doi.org/10.1109/12.192217}{doi:10.1109/12.192217}.
+
+\bibitem{zhang}
+Jianfeng Zhang, Hengzhu Liu, Wenmin Hu, Dongpei Liu, and Botao Zhang.
+\newblock Adaptive recoding {CORDIC}.
+\newblock {\em IEICE Electronics Express}, 9(8):765--771, 2012.
+\newblock \href{https://doi.org/10.1587/elex.9.765}{doi:10.1587/elex.9.765}.
+
+\bibitem{survey}
+B.~Lakshmi and A.~S. Dhar.
+\newblock {CORDIC} architectures: A survey.
+\newblock {\em VLSI Design}, 2010:Article 794891, 2010.
+\newblock \href{https://doi.org/10.1155/2010/794891}{doi:10.1155/2010/794891}.
+
+\bibitem{zsig}
+Karl Zsigmondy.
+\newblock Zur theorie der potenzreste.
+\newblock {\em Monatshefte f\"ur Mathematik und Physik}, 3:265--284, 1892.
+\newblock \href{https://doi.org/10.1007/BF01692444}{doi:10.1007/BF01692444}.
+
+\bibitem{mathworld}
+Eric~W. Weisstein.
+\newblock Zsigmondy theorem.
+\newblock MathWorld, \url{https://mathworld.wolfram.com/ZsigmondyTheorem.html}.
+\newblock Accessed 27 November 2026.
+
+\bibitem{lean4}
+Leonardo de~Moura and Sebastian Ullrich.
+\newblock The {Lean 4} theorem prover and programming language.
+\newblock In {\em Automated Deduction -- CADE 28}, pages 625--635. Springer,
+  2021.
+\newblock
+  \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
+
+\bibitem{mathlib2020}
+{The mathlib Community}.
+\newblock The {Lean} mathematical library.
+\newblock In {\em Proceedings of the 9th ACM SIGPLAN International Conference
+  on Certified Programs and Proofs}, pages 367--381. ACM, 2020.
+\newblock
+  \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+
+\bibitem{leanvalidation}
+{Lean FRO}.
+\newblock Validating a {Lean} proof.
+\newblock The Lean Language Reference,
+  \url{https://lean-lang.org/doc/reference/latest/ValidatingProofs/}.
+\newblock Accessed 27 November 2026.
+
+\end{thebibliography}

@@ -1,0 +1,24 @@
+n=8, m=4, p=8, unrestricted coverage: YES
+b= 8 max profiles=  55 max patterns=  393 L lattice/count/weighted=1/1/1
+b=12 max profiles=   9 max patterns=   61 L lattice/count/weighted=1/2/5
+b=16 max profiles=   2 max patterns=   16 L lattice/count/weighted=1/8/16
+b=24 max profiles=   2 max patterns=   16 L lattice/count/weighted=1/8/16
+b=32 max profiles=   1 max patterns=   16 L lattice/count/weighted=1/16/16
+b=48 max profiles=   1 max patterns=   16 L lattice/count/weighted=1/16/16
+b=64 max profiles=   1 max patterns=   16 L lattice/count/weighted=16/16/16
+n=16, m=4, p=8, unrestricted coverage: YES
+b= 8 max profiles=1729 max patterns=19550 L lattice/count/weighted=1/1/1
+b=12 max profiles= 935 max patterns= 9975 L lattice/count/weighted=1/1/1
+b=16 max profiles= 450 max patterns= 4435 L lattice/count/weighted=1/1/1
+b=24 max profiles=  55 max patterns=  393 L lattice/count/weighted=1/1/1
+b=32 max profiles=   2 max patterns=   17 L lattice/count/weighted=1/8/16
+b=48 max profiles=   2 max patterns=   16 L lattice/count/weighted=1/8/16
+b=64 max profiles=   1 max patterns=   16 L lattice/count/weighted=1/16/16
+n=16, m=5, p=10, unrestricted coverage: YES
+b= 8 max profiles=5732 max patterns=110620 L lattice/count/weighted=1/1/1
+b=12 max profiles=2716 max patterns=48269 L lattice/count/weighted=1/1/1
+b=16 max profiles=1122 max patterns=17781 L lattice/count/weighted=1/1/1
+b=24 max profiles=  91 max patterns=  915 L lattice/count/weighted=1/1/2
+b=32 max profiles=   3 max patterns=   34 L lattice/count/weighted=1/11/31
+b=48 max profiles=   3 max patterns=   32 L lattice/count/weighted=1/11/32
+b=64 max profiles=   1 max patterns=   32 L lattice/count/weighted=1/32/32

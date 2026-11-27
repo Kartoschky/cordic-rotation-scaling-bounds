@@ -1,0 +1,56 @@
+name: Independent kernel verification
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  comparator:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Install sandbox
+        run: sudo apt-get update && sudo apt-get install -y bubblewrap
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64 # v1.7.0
+        with:
+          auto-config: false
+          build: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - name: Compare the statement and replay through all bundled kernels
+        shell: bash
+        run: |
+          set -o pipefail
+          lake comparator --config=comparator.json --paranoid --json | tee verification/comparator-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: comparator-report
+          path: verification/comparator-report.json
+  check:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Install sandbox
+        run: sudo apt-get update && sudo apt-get install -y bubblewrap
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64 # v1.7.0
+        with:
+          auto-config: false
+          build: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - name: Replay the default solution target and check axioms
+        shell: bash
+        run: |
+          set -o pipefail
+          lake check --paranoid --json | tee verification/check-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: check-report
+          path: verification/check-report.json

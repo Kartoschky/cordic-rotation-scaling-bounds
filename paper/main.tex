@@ -1,0 +1,216 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[margin=21mm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}\newtheorem{lemma}{Lemma}\newtheorem{corollary}{Corollary}
+\newcommand{\N}{\mathbb{N}_0}\newcommand{\R}{\mathbb{R}}
+\title{Rotation--Scaling Trade-offs for Circular CORDIC: Exact, Approximate and Closed-Form Bounds}
+\input{author.tex}
+\date{27 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Circular CORDIC algorithms use signed elementary rotations with dyadic tangents. Skipping or repeating rotations changes their cumulative gain. We prove that the exact gain uniquely determines the multiplicity of every elementary rotation, using the Bang--Zsigmondy theorem. Consequently, any scheme approximating every angle in $[-1,1]$ within $2^{-p}$ radians using at most $m$ classical rotations and at most $L$ distinct uncompensated gains must satisfy $L2^m\ge 2^p$. In particular, a fixed exact gain requires at least $p$ rotations in the worst case. An accompanying exhaustive experiment uses exact rational squared gains and certified rational enclosures of angles. For eight available indices and tolerance $2^{-8}$, it certifies that four rotations suffice for angular coverage while three do not. We extend the bound to approximate squared gains via a rational lattice and sharpen it for finite dictionaries by counting sign patterns in gain intervals. In a 16-index, five-rotation example, the weighted bound requires at least 31 gain labels at angular tolerance $2^{-10}$ and squared-gain tolerance $2^{-32}$, versus one from the lattice bound. A residue-class decomposition gives a closed binomial bound for arbitrary finite dictionaries without primitive-divisor assumptions. The closed bound is formalized in Lean 4 without primitive-divisor assumptions. The separate general exact-gain formalization is conditional on a classical primitive-divisor theorem. The results concern rotation counts and gain labels, rather than implementation latency.
+\end{abstract}
+\noindent\textbf{Keywords:} CORDIC; angle recoding; primitive prime divisors; lower bounds; fixed gain; interval arithmetic.
+\section{Introduction and scope}
+CORDIC, introduced by Volder \cite{volder}, realizes rotations using shifts and additions. Angle recoding \cite{hu} and adaptive scaling-free variants \cite{zhang} address rotation count and compensation overhead. Lakshmi and Dhar \cite{survey} review redundant, parallel and low-latency rotational architectures, including gain compensation. In contrast, we isolate the uncompensated gain as a mathematical resource and derive necessary trade-offs for a restricted dictionary of classical rotations. The model does not encompass all recoding or compensation architectures.
+
+For index $i\in\N$ and direction $s\in\{-1,1\}$, define
+\[
+ M_i^s=\begin{pmatrix}1&-s2^{-i}\\s2^{-i}&1\end{pmatrix},\qquad
+ \alpha_i=\arctan(2^{-i}),\qquad g_i=\sqrt{1+4^{-i}}.
+\]
+Thus $M_i^s=g_iR(s\alpha_i)$, where $R$ is the planar rotation matrix. All these matrices commute. A schedule is any finite ordered list of such operations, including repetitions, with length at most $m$. No additional angle-changing operations are allowed. Identity schedules are permitted. For a given target the schedule may be selected arbitrarily; no bound is imposed on that selection cost.
+\section{Gain uniqueness and the covering bound}
+Let $c=(c_i)_{i\ge0}$ be a finitely supported vector of nonnegative integers, recording unsigned rotation multiplicities. Its exact positive gain and squared gain are
+\begin{equation}\label{gain}
+ G(c)=\prod_i(1+4^{-i})^{c_i/2},\qquad H(c)=G(c)^2=\prod_i\left(\frac{4^i+1}{4^i}\right)^{c_i}.
+\end{equation}
+\begin{lemma}[Exact gain uniqueness]\label{unique}
+For finitely supported $c,d\in\N^{\N}$, $G(c)=G(d)$ implies $c=d$.
+\end{lemma}
+\begin{proof}
+Suppose $H(c)=H(d)$ and $c\ne d$. Put $e_i=c_i-d_i\in\mathbb Z$, and choose the largest index $j$ with $e_j\ne0$. If $j=0$, cancellation gives $2^{e_0}=1$, a contradiction.
+
+If $j\ge1$, the Bang--Zsigmondy theorem \cite{zsig,mathworld} supplies a prime $q$ dividing $2^{4j}-1$ but no $2^k-1$ for $1\le k<4j$. Indeed, $4j\ge4$ and $4j\ne6$, so the exceptional exponents for base two do not apply. Since
+\[
+ 2^{4j}-1=(2^{2j}-1)(2^{2j}+1),
+\]
+primitivity implies $q\mid 2^{2j}+1=4^j+1$. For $0<i<j$, $q$ cannot divide $4^i+1$, as that would imply $q\mid 2^{4i}-1$. The prime $q$ is odd, so it divides neither $4^i$ nor $4^0+1=2$. Taking the $q$-adic valuation of the rational identity $H(c)/H(d)=1$ gives
+\[
+ 0=e_j\,v_q(4^j+1),
+\]
+which contradicts $e_j\ne0$ and $v_q(4^j+1)>0$.
+\end{proof}
+\begin{theorem}[Rotation--scaling trade-off]\label{bound}
+Let $p,m\in\N$ and $L\ge1$ be integers. Suppose a family of schedules has length at most $m$, uses at most $L$ distinct exact gains, and for each $\theta\in[-1,1]$ contains a schedule with signed angle sum $a$ satisfying $|\theta-a|\le2^{-p}$. Then
+\begin{equation}\label{boundeq}
+ 2^p\le L2^m,\qquad m+\log_2 L\ge p.
+\end{equation}
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{unique}, a fixed gain determines $c$. For each $i$, the number of positive rotations ranges from $0$ to $c_i$, hence at most $c_i+1$ angle contributions are possible. The total number of angle sums for this gain is at most $\prod_i(c_i+1)\le 2^{\sum_i c_i}\le 2^m$. Across all gains there are at most $L2^m$ distinct angle sums. Each covers an interval of length $2\cdot 2^{-p}$. Covering an interval of length $2$ requires $2\le L2^m\cdot 2^{1-p}$, yielding \eqref{boundeq}.
+\end{proof}
+\begin{corollary}
+With a single exact uncompensated gain, $m\ge p$. For $L\le p^k$ with fixed $k\ge0$ and $p\ge1$, $m\ge p-k\log_2 p$. More generally, for $m\le\beta p$, $0\le\beta<1$, at least $2^{(1-\beta)p}$ distinct gains are necessary.
+\end{corollary}
+\section{Finite experiments and certified angular coverage}
+We enumerate all multiplicity vectors on indices $0,\ldots,n-1$ with $\sum c_i\le m$. The number of profiles is $\binom{n+m}{m}$ by stars and bars. Squared gains are evaluated as reduced rational numbers using Python's \texttt{Fraction}; equality testing is exact. Each profile generates $\prod_i(c_i+1)$ sign-count patterns. These counts are upper bounds on the number of distinct angles, not claims of angular uniqueness.
+
+For rigorous coverage testing we compute rational enclosures of every $\alpha_i$. For $0<x<1$, the alternating series
+\[
+ \arctan x=\sum_{k=0}^{\infty}\frac{(-1)^kx^{2k+1}}{2k+1}
+\]
+provides lower and upper bounds from 40 and 41 terms, respectively. For $i=0$ we use $\arctan 1=\arctan(1/2)+\arctan(1/3)$ by the addition formula. All interval endpoints are rounded outward to integer multiples of $2^{-64}$. Signed sums are enclosed using integer interval arithmetic. If $a\in[\ell,u]$ and $\epsilon=2^{-p}$, then
+\[
+ [u-\epsilon,\ell+\epsilon]\subseteq[a-\epsilon,a+\epsilon]\subseteq[\ell-\epsilon,u+\epsilon],
+\]
+where an inner interval with reversed endpoints is empty. Coverage by the union of inner intervals certifies success; a gap in the union of outer intervals certifies failure. Sorting and merging the intervals uses exact integers. The decimal radii reported below are separate floating-point diagnostics, not used for the coverage certificate.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{rrrrrl}
+\toprule
+$m$ & Exact gains & Sign patterns & $L_{\mathrm{lb}}$ & Union radius & Certified cover\\
+\midrule
+0 & 1 & 1 & 256 & 1.000000000 & No\\
+1 & 9 & 17 & 128 & 0.214601837 & No\\
+2 & 45 & 153 & 64 & 0.051540804 & No\\
+3 & 165 & 969 & 32 & 0.008771030 & No\\
+4 & 495 & 4845 & 16 & 0.002947005 & Yes\\
+5 & 1287 & 20349 & 8 & 0.001471541 & Yes\\
+\bottomrule
+\end{tabular}
+\caption{Enumeration with $n=8$, $p=8$. The column $L_{\mathrm{lb}}$ is the necessary lower bound from Theorem~\ref{bound}; it is not an attained minimum. The union radius is the worst nearest-angle error in radians for the full enumerated family.}
+\end{table}
+
+The program found no exact gain collision in any enumerated family. It certified noncoverage for $m\le3$ and coverage for $m=4,5$ at tolerance $1/256$. Thus four rotations are the minimum worst-case count for this finite dictionary when variable gains and arbitrary schedule selection are permitted. This is a finite computational result, not a claim of novelty or a scalable algorithm. At $m=4$ the full family contains 495 gains; a working selector might require fewer. The theorem requires at least 16, but does not say whether 16 suffice. Neither schedule search nor gain correction is timed here.
+
+\paragraph{Reproduction.} From the repository root, run \texttt{python experiments/cordic\_demo.py} with the output option documented in the repository, using Python 3. No third-party packages are required. The artifact includes execution logs and CSV results. The optional parameters control dictionary size, maximum rotations and angular precision.
+\section{Formalization in Lean 4}
+The formalization uses Lean 4 \cite{lean4} and Mathlib \cite{mathlib2020}. Its first part formalizes an abstract triangular valuation argument: if a family of integer-valued functionals has zero coefficients below its diagonal and nonzero diagonal, equality of all truncated sums determines the multiplicities. In the mathematical application, the primitive primes provide these functionals, with $q_0=2$ for index zero.
+
+The second part uses a finite codebook $\mathrm{Fin}(L)\times(\mathrm{Fin}(m)\to\mathrm{Bool})$ of cardinality $L2^m$. Each gain identifies a multiplicity vector; after canonically ordering rotations, direction bits encode all possible angles, with unused positions padded. Let $N=2^p$. Rescale angles by $x=N(\theta+1)$ so the target interval becomes $[0,2N]$ and the tolerance becomes one. The grid
+\[
+ t_i=2i+i/N,\qquad i=0,\ldots,N-1,
+\]
+lies in $[0,2N]$ and distinct grid points have distance greater than two. Every target point must therefore use a different codeword. This yields $N\le L2^m$ by finite cardinality, without measure theory.
+
+
+\paragraph{Formal verification.} The artifact contains the solution module \texttt{CordicFinal.lean}, a separate comparator specification, and a configuration that permits only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The general exact-gain results assume \texttt{PrimitiveFour}; the classical theorem discharges this hypothesis in the analytical proof but not inside Lean. The closed residue bound (Theorem~\ref{closed}) has no such assumption. The release solution was compiled locally with exit code zero, as reported by the local tester. The source includes 44 named axiom audits and a script for checking their permitted axiom sets. Independent-kernel and comparator verification remain pending. The verification protocol follows the Lean reference manual \cite{leanvalidation}. The formal model uses signed multiplicities rather than a hardware implementation.
+
+\section{Approximate squared-gain labels}
+Let $W(c)=\sum_i i c_i$, and restrict all schedules to $W(c)\le W$ as well as $\sum_i c_i\le m$. The gain representation in \eqref{gain} implies
+\[
+ 4^W H(c)=4^{W-W(c)}\prod_i(4^i+1)^{c_i}\in\N.
+\]
+Consequently distinct squared gains differ by at least $4^{-W}$. An approximate squared-gain label $t$ represents schedules satisfying $|H(c)-t|\le\delta$, for a nonnegative absolute tolerance $\delta$; this is not a bound on the final corrected output magnitude.
+\begin{theorem}[Approximate gain trade-off]\label{approx}
+If $L$ labels suffice for angular coverage at tolerance $2^{-p}$ in the above model, then
+\[
+ 2^p\le L2^m(\lfloor 2\delta 4^W\rfloor+1).
+\]
+\end{theorem}
+\begin{proof}
+The interval $[4^W(t-\delta),4^W(t+\delta)]$ has length $2\delta4^W$ and contains at most $\lfloor2\delta4^W\rfloor+1$ integers. Exact gain uniqueness identifies one multiplicity profile per lattice point. Each profile supplies at most $2^m$ angle sums. Summing across the labels and using the covering argument of Theorem~\ref{bound} proves the claim. For rational labels and tolerances the companion Lean theorem uses any natural $K>2\delta4^W$ instead of the floor expression; its smallest admissible value gives the stated result.
+\end{proof}
+The estimate can become trivial as $W$ grows. In particular, with a finite dictionary of $n$ indices and at most $m$ rotations, the unconditional budget $W=(n-1)m$ may be overly conservative.
+
+\section{Weighted finite-dictionary bound}\label{weighted}
+For a finite dictionary $0,\ldots,n-1$, define the feasible set $\mathcal C=\{c\in\N^n:\sum_i c_i\le m,\ W(c)\le W\}$. Set
+\[
+ B_\delta=\max_{t\in\R}\ \sum_{\substack{c\in\mathcal C\\|H(c)-t|\le\delta}}\ \prod_{i=0}^{n-1}(c_i+1).
+\]
+\begin{theorem}[Weighted gain-interval bound]\label{weightedtheorem}
+In the finite dictionary with $B_\delta>0$, angular coverage requires
+\[
+ L\ge \left\lceil\frac{2^p}{B_\delta}\right\rceil.
+\]
+\end{theorem}
+\begin{proof}
+For a fixed label, every admissible profile $c$ contributes at most $\prod_i(c_i+1)$ angle sums, regardless of order or angular coincidences. The union for that label therefore contains at most $B_\delta$ angles. The union over $L$ labels contains at most $LB_\delta$ angles, so covering $[-1,1]$ at tolerance $2^{-p}$ requires $LB_\delta\ge2^p$. The maximum exists because there are finitely many profiles. Exact gain uniqueness and the lattice argument also give $B_\delta\le 2^m(\lfloor2\delta4^W\rfloor+1)$, proving dominance over Theorem~\ref{approx} for identical feasible sets.
+\end{proof}
+\paragraph{Exact computation.} Sort the rational squared gains of every feasible profile and attach the weight $\prod_i(c_i+1)$. A contiguous sliding window of diameter at most $2\delta$ contains precisely the candidates for one interval; conversely every such window fits inside a label interval. Nonnegative weights allow the maximum to be found by two pointers after sorting. With $S=|\mathcal C|$, this takes $O(S\log S)$ rational comparisons plus enumeration and arithmetic; the bit costs and combinatorial growth of $S$ are not included in that comparison bound. The script uses $W=(n-1)m$, so $S=\binom{n+m}{m}$. It also tests for gain collisions with exact fractions. The new estimate remains an upper bound on the number of possible angles per label, not a proof that all counted angles are distinct or useful.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{rrrrrr}
+\toprule
+$b$ & $K$-bound on $L$ & Max. profiles & $B_{2^{-b}}$ & Weighted $L$-bound\\
+\midrule
+8 & 1 & 5732 & 110620 & 1\\
+12 & 1 & 2716 & 48269 & 1\\
+16 & 1 & 1122 & 17781 & 1\\
+24 & 1 & 91 & 915 & 2\\
+32 & 1 & 3 & 34 & 31\\
+48 & 1 & 3 & 32 & 32\\
+64 & 1 & 1 & 32 & 32\\
+\bottomrule
+\end{tabular}
+\caption{Rational enumeration: $n=16$, $m=5$, $p=10$, $W=75$, $\delta=2^{-b}$. $K$ denotes $\lfloor2\delta4^W\rfloor+1$. All $L$ entries are necessary lower bounds, not achievable optima. Unrestricted angular coverage was independently certified for this dictionary using the interval method of the earlier experiment.}
+\end{table}
+
+At $b=32$ the finite computation gives $B_\delta=34$, so $L\ge\lceil1024/34\rceil=31$, whereas the lattice estimate alone gives only $L\ge1$. At $b=48$, $B_\delta=32$, giving the same numerical lower bound as in the exact-gain case despite the presence of intervals containing multiple profiles. This illustrates that weighting profiles, rather than merely counting them, can be important. Additional experiments for $(n,m,p)=(8,4,8)$ and $(16,4,8)$ are included in \texttt{bucket\_results.csv}. Run \texttt{python experiments/gain\_buckets.py} to reproduce the rational enumeration and unrestricted angular coverage tests.
+
+\section{Closed bound by residue classes}\label{residue}
+The weighted estimate requires enumeration. The following result avoids it and also removes the need for exact gain uniqueness. In this section assume $n\ge1$ and $\delta\ge0$, with indices $0,\ldots,n-1$. Write $c_i=3h_i+r_i$, where $h_i\in\N$ and $r_i\in\{0,1,2\}$.
+\begin{lemma}[Separation within a quotient class]\label{ressep}
+If $c\ne d$ have the same quotient vector $h$, then
+\[
+ |H(c)-H(d)|\ge D_n:=\frac23 4^{-(n-1)}.
+\]
+\end{lemma}
+\begin{proof}
+For $0\le x\le1$ we have $(2/3)x\le\log(1+x)\le x$ (for the lower bound, $\log(1+x)\ge 2x/(2+x)$, by differentiation). Let $j$ be the first differing residue index. Using the reverse triangle inequality and the geometric sum,
+\begin{align*}
+ |\log H(c)-\log H(d)|
+ &\ge \tfrac23 4^{-j}-2\sum_{i=j+1}^{n-1}4^{-i}\\
+ &=\tfrac23 4^{-(n-1)}.
+\end{align*}
+Since $H(c),H(d)\ge1$, the derivative of $\log$ is at most one on the interval joining them. The mean value theorem yields the claimed separation.
+\end{proof}
+\begin{theorem}[Closed rotation--scaling bound]\label{closed}
+Assume angular coverage at tolerance $2^{-p}$ with at most $m$ rotations and $L$ approximate squared-gain labels of tolerance $\delta$. For any positive integer $K$ with $2\delta<KD_n$,
+\begin{equation}\label{closedineq}
+ 2^p\le LK\sum_{s=0}^{\lfloor m/3\rfloor}\binom{n+s-1}{s}2^{m-s}.
+\end{equation}
+In particular take $K=\lfloor3\delta4^{n-1}\rfloor+1$. No primitive-divisor hypothesis is required.
+\end{theorem}
+\begin{proof}
+Fix a label $t$ and quotient vector $h$. By Lemma~\ref{ressep}, at most $K$ profiles in that class can have gains in $[t-\delta,t+\delta]$: otherwise the extreme gains differ by at least $KD_n$. For $s=\sum_i h_i$ we have $3s\le m$ and
+\[
+ \prod_i(c_i+1)=\prod_i(3h_i+r_i+1)\le 2^{\sum_i(2h_i+r_i)}\le2^{m-s}.
+\]
+Here $3h+r+1\le2^{2h+r}$ follows by induction on $h$, starting with $r=0,1,2$. Stars and bars counts $\binom{n+s-1}{s}$ possible quotient vectors of sum $s$. Summing the angle counts over quotient classes and labels and applying the covering argument gives \eqref{closedineq}.
+\end{proof}
+The formal theorem is named \texttt{cordic\_closed\_residue\_bound}. It uses scaled angular coordinates and the equivalent condition $2\delta<K(8/3)(1/4)^n$. Its auxiliary theorems establish logarithmic separation, the gain separation, cell representatives, the weight bound, and the count of quotient vectors. It does not assume exact gain uniqueness. The closed result is formalized directly in the finite count model.
+
+\paragraph{Numerical comparison.} The table shows necessary lower bounds for $n=16$, $m=5$, $p=10$. The closed expression can be evaluated using only two summands in this example; it may be combined with the lattice bound by taking the larger lower bound. The exact weighted enumeration remains stronger here. The accompanying artifact includes the data and comparison script.
+\begin{center}\small
+\begin{tabular}{rrrr}
+\toprule
+$b$ & Lattice & Closed & Weighted enumeration\\
+\midrule
+24 & 1 & 1 & 2\\
+32 & 1 & 4 & 31\\
+48 & 1 & 4 & 32\\
+64 & 1 & 4 & 32\\
+\bottomrule
+\end{tabular}
+\end{center}
+The expression involves $\lfloor m/3\rfloor+1$ terms rather than enumerating all $\binom{n+m}{m}$ profiles; this is a statement about the formula, not a bit-complexity or hardware speedup claim.
+
+\section{Scope and conclusion}
+The bounds count gain labels, not stored constants, memory bits, arithmetic operations, or latency. Gain correction can be computed dynamically. Generalized rotation tangents, additional arithmetic, rounded intermediate operations and parallel hardware may evade this model. Approximation is for squared gains, and the tolerances are absolute, not relative. The weighted bound is practical for small dictionaries but enumerates combinatorially many profiles; it does not establish an asymptotic speedup or an FPGA result. The closed estimate above avoids enumeration but is not always sharp. The classical primitive-divisor hypothesis remains unformalized for the separate exact-gain theorem. Synthesis-level comparisons and finite-word-length error analysis are outside this manuscript. For control applications, a separate plant/controller model would be needed for a stability guarantee.
+
+The results give a family of necessary rotation--gain trade-offs: an exact bound, a lattice bound for approximate gains, an enumeration-based weighted bound, and a closed binomial bound. The latter requires neither enumeration nor primitive-divisor assumptions. The comparison is restricted to the model described above; no claim of historical priority or measured implementation speedup is made.
+
+\paragraph{Artifact availability.} The companion repository contains Lean source, a separate comparator challenge, Python scripts, generated tables, and the \LaTeX{} source. Dependency revisions and verification commands are provided in its documentation. No external-kernel acceptance is claimed without a recorded successful execution.
+
+\paragraph{AI assistance.} Generative AI (ChatGPT, OpenAI) was used to develop and draft the mathematical arguments, formalization, experiments and manuscript. This disclosure is distinct from independent mathematical or editorial review.
+
+\bibliographystyle{unsrt}
+\bibliography{references}
+\end{document}
