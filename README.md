@@ -50,21 +50,27 @@ lake comparator --config=comparator.json --paranoid --json
 lake check --paranoid --json
 ```
 
-See [verification protocol](verification/README.md) for prerequisites and distinctions. The challenge intentionally has an unproved statement (`sorry`); it is separate from the solution, is not a default build target, and its proof is not used by the solution. Comparator checks the actual solution against that specification. The challenge is a candidate specification and requires independent review for assurance. The external-kernel workflows are configured but no successful run is claimed until reports exist.
+See [verification protocol](verification/README.md) for prerequisites and distinctions. The challenge intentionally has an unproved statement (`sorry`); it is separate from the solution, is not a default build target, and its proof is not used by the solution. Comparator checks the actual solution against that specification. The challenge is a candidate specification and requires independent review for assurance. Consult the workflow reports for the results of external-kernel checks.
 
 The `Build and reproduce` workflow runs on push/PR. The `Independent kernel verification` workflow can be dispatched from GitHub Actions when the Linux runner supports sandboxing; an environment failure is not a proof rejection or acceptance.
 
 ## Manuscript
 
-Upload the separate Overleaf ZIP as a new project, or upload all files from `paper/`. Set `main.tex` as the main document and use pdfLaTeX with BibTeX. To build locally:
+Upload all files from `paper/` to an Overleaf project. Set `main.tex` as the main document and use pdfLaTeX with BibTeX. To build locally:
 
 ```sh
 cd paper
 latexmk -pdf main.tex
 ```
 
-The manuscript uses the author byline “Does it really matter?” No affiliation, ORCID, license, DOI or repository URL is asserted. Select licensing terms before distributing the project under a license. No open-source license has been granted by this package; third-party dependencies retain their own licenses.
-
 ## Scope and disclosure
 
-These are necessary bounds on rotations and distinct uncompensated gain labels, not measured hardware speed, memory use, or a faster CORDIC implementation. The mathematical proof and code were developed with ChatGPT assistance. Historical priority and independent peer review have not been established. The release solution was compiled locally with exit code 0 and no warnings, as reported by the local tester. The independent-kernel and comparator checks remain pending.
+These are necessary bounds on rotations and distinct uncompensated gain labels, not measured hardware speed, memory use, or a faster CORDIC implementation. The mathematical proof and code were developed with ChatGPT assistance. Historical priority and independent peer review have not been established. A local compilation with exit code 0 and no warnings was reported; the full transcript is unavailable. For revision-specific verification results, see the [GitHub Actions reports](https://github.com/Kartoschky/cordic-rotation-scaling-bounds/actions) and the [verification protocol](verification/README.md).
+
+## Integrity
+
+`SHA256SUMS.txt` lists SHA-256 digests of the packaged files. Check them before running the experiments (which regenerate output files), for example with `sha256sum -c SHA256SUMS.txt` in a checkout with LF line endings. The checksum manifest is not a proof of mathematical correctness.
+
+## License
+
+No open-source license is granted for this repository. Third-party dependencies remain subject to their respective licenses.

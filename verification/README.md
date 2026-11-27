@@ -2,10 +2,10 @@
 
 ## Verification status
 
-- The release solution (`CordicFinal.lean`, SHA-256 `adfda9d139ecb474cc3584fff03e7a863d949d637e21c828afd69b46a7d6592c`) was checked locally using `lake env lean CordicFinalClean.lean` (identical source under its test filename). The local tester reported exit code 0 and no warnings. The complete terminal transcript of this run was not supplied.
+- A local compilation of the solution source (`CordicFinal.lean`) was reported to complete with exit code 0 and no warnings. The full transcript and local Mathlib commit are unavailable.
 - The source contains 44 named axiom audits. To independently record and enforce the permitted axiom sets for this revision, run `python scripts/verify.py`.
 - The PDF was compiled with pdfLaTeX and BibTeX; the exact Python experiments passed all 21 comparison rows.
-- Independent-kernel checks and statement comparison have not yet been executed. The exact local Mathlib commit was not recorded; this repository pins the official Mathlib v4.36.0 release for reproducibility.
+- The repository pins Mathlib v4.36.0 for reproducibility. Consult the [GitHub Actions reports](https://github.com/Kartoschky/cordic-rotation-scaling-bounds/actions) for revision-specific independent-kernel and statement-comparison results.
 
 ## Verification commands
 
@@ -22,5 +22,3 @@ Save the JSON reports, the exact source commit, dependency manifest and toolchai
 Mathlib release: https://github.com/leanprover-community/mathlib4/releases/tag/v4.36.0
 
 Upstream lockfile: https://raw.githubusercontent.com/leanprover-community/mathlib4/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/lake-manifest.json
-
-No proof acceptance report is pre-generated or fabricated.
